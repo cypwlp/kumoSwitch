@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.28.8 - 2026-12-01
+- **正式版不再打包假後端**：`?mock=1` 只在開發建置生效，生產 bundle 移除 `mock.ts`（約 -50 KB），也避免誤帶參數時看到假資料。
+- **新增 lint workflow**：CI 加上 `cargo fmt --check` 與 `cargo clippy`，基準期先設為非阻擋，清完既有問題後再轉為強制。
+
 ## 0.28.7 — 2026-11-20
 - **修正 Windows CI**：`codex_gateway_sets_stream_idle_timeout` 改用暫存目錄與正確的 `kumoswitch-proxy` config id，不再依賴 runner 上的 `~/.codex`。
 - 包含 `v0.28.6` 的 WebSocket 426 快速降級。

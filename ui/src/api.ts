@@ -48,8 +48,15 @@ import type {
   PreUpdateBackupResult,
 } from "./types";
 
-/** `?mock=1` runs the whole UI against the in-browser fake backend. */
-export const MOCK = new URLSearchParams(window.location.search).get("mock") === "1";
+/**
+ * `?mock=1` runs the whole UI against the in-browser fake backend.
+ *
+ * Development builds only. `import.meta.env.DEV` is inlined as `false` in a
+ * production build, which lets the bundler drop `mock.ts` entirely and stops a
+ * stray `?mock=1` from showing fake data in a shipped app.
+ */
+export const MOCK =
+  import.meta.env.DEV && new URLSearchParams(window.location.search).get("mock") === "1";
 
 function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
   if (MOCK) return mockInvoke(cmd, args) as Promise<T>;
