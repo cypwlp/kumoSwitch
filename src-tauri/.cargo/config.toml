@@ -1,0 +1,5 @@
+[env]
+# rustc codegen threads overflow their stack on large crates (getrandom/syn/brotli
+# died with STATUS_STACK_BUFFER_OVERRUN on the GNU toolchain). The MSVC CI is not
+# affected but a bigger stack is harmless everywhere.
+RUST_MIN_STACK = "134217728"
