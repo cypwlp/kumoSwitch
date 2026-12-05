@@ -40,6 +40,8 @@ jobs:
         run: node .github/scripts/verify-version.mjs
       - name: Report unlisted i18n strings
         run: node .github/scripts/check-i18n.mjs
+      - name: UI unit tests
+        run: npm test --prefix ui
       - run: npm run build --prefix ui
       - name: Rust tests
         shell: pwsh

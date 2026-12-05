@@ -144,18 +144,22 @@ site/            GitHub Pages 落地頁
 ## 測試
 
 ```bash
-cd src-tauri
-cargo test
+cd src-tauri && cargo test          # Rust：寫入器、代理、金鑰與平台權限
+npm test --prefix ui                # UI 單元測試（Vitest，diff tokenizer／主題解析）
+npm run e2e                         # Playwright Chromium E2E
 ```
 
-Windows 103、macOS／Linux 另含平台金鑰與檔案權限測試；另有 38 個 Playwright Chromium UI E2E，以及可在 Windows 建置產物上執行的真實 Tauri WebView E2E。主要涵蓋：
+Windows 103、macOS／Linux 另含平台金鑰與檔案權限測試；另有 11 個 Vitest
+單元測試、38 個 Playwright Chromium UI E2E，以及可在 Windows 建置產物上執行
+的真實 Tauri WebView E2E。主要涵蓋：
 
 1. **編輯器單元測試** —— 註解、縮排、跳脫字元、任意縮排寬度是否保留。
 2. **真實設定檔唯讀檢查** —— 直接讀本機現有的 Codex／Claude／Qoder／DSH 設定，驗證 `[desktop]`、`[plugins.*]`、`[mcp_servers.*]`、既有 provider 全部零改動。
 3. **沙箱端到端測試** —— 在暫存目錄真的寫檔再讀回，涵蓋「重複套用冪等」「從無到有建立設定」「Gemini 雙檔寫入」「重新套用不覆蓋自訂 `models[]`／`compat`」。
 4. **代理端到端故障轉移與 SSE** —— 本機啟動 500／200 上游與代理監聽器，驗證策略排序、timeout、熔斷、最大併發、5xx／連線失敗換手、header／method 轉發、client 重用、413 body 上限，以及 SSE 先送達與多條並行串流互不串線。
 5. **金鑰與儲存安全** —— Windows 驗證 DPAPI；macOS／Linux 驗證 AES-GCM、原子寫入與 `0700/0600` 權限；另測 Argon2id／AES-256-GCM 備份往返、錯誤密碼與 malformed envelope。
-6. **Playwright UI E2E** —— 驗證模型同步欄位差異、設定漂移中心、模型實測費用警告、供應商卡片與 Ctrl+K 模型切換、API Key 安全、代理模型映射、窄視窗、視覺回歸、匯入衝突與加密備份流程。
+6. **UI 單元測試** —— diff tokenizer 的顏色分類（key／string／number／boolean／comment／section）、`parseDiff` 的行別與前綴保留、junk 行不拋錯；主題與強調色解析、舊鍵遷移、系統偏好。
+7. **Playwright UI E2E** —— 驗證模型同步欄位差異、設定漂移中心、模型實測費用警告、供應商卡片與 Ctrl+K 模型切換、API Key 安全、代理模型映射、窄視窗、視覺回歸、匯入衝突與加密備份流程。
 
 ## 授權
 
