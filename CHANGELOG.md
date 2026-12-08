@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.28.10 - 2026-12-08
+- **安全性**：`serde_json` 1.0.154 → 1.0.157（RUSTSEC-2026-0649 RawValue 驗證繞過、RUSTSEC-2026-0650 未信任輸入造成堆疊溢位）。`cargo audit` 回到乾淨。
+
 ## 0.28.9 - 2026-12-08
 - **前端首批單元測試**：Vitest 11 個測試涵蓋 diff tokenizer（key/string/number/bool/comment/section、YAML 與 TOML 分隔符、`parseDiff` 行別與 `+/-` 前綴、垃圾行不拋錯）與主題解析（預設值、未知值、舊鍵遷移、系統偏好）。
 - **CI 加入 UI 測試**：`npm test --prefix ui` 在 build 前執行。
