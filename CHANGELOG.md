@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.28.12 - 2026-12-08
+- **dependabot 分組降噪**：把需要 API 遷移的 major（aes-gcm/argon2/sha2/base64/toml_edit/similar/keyring）從群組 PR 中排除，其他依賴更新不再被它們卡住；這幾項會另外排程遷移。
+
 ## 0.28.11 - 2026-12-08
 - **前端型別提前相容 React 19 types**：`useFocusLayer` 接受 `RefObject<T | null>`，`mock.ts` 不再用 `Array.prototype.at`；dependabot 的 frontend 升級不會再卡在型別錯誤。
 

@@ -8,6 +8,17 @@ updates:
     groups:
       rust-dependencies:
         patterns: ["*"]
+    # These majors land together with API rewrites (aead/rand_core, password-hash,
+    # digest, base64 engines, toml_edit). Ignore them in the grouped PR and migrate
+    # them deliberately instead of blocking every other update.
+    ignore:
+      - dependency-name: "aes-gcm"
+      - dependency-name: "argon2"
+      - dependency-name: "sha2"
+      - dependency-name: "base64"
+      - dependency-name: "toml_edit"
+      - dependency-name: "similar"
+      - dependency-name: "keyring"
   - package-ecosystem: npm
     directory: /
     schedule:
