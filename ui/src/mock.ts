@@ -1757,7 +1757,7 @@ export async function mockInvoke(cmd: string, args: Record<string, unknown> = {}
       const backups = Object.values(BACKUPS).flat();
       const center: BackupCenter = {
         backups,
-        stats: { snapshots: backups.length, tools: Object.keys(BACKUPS).length, files: backups.reduce((sum, backup) => sum + backup.files.length, 0), size_bytes: backups.reduce((sum, backup) => sum + backup.size_bytes, 0), newest: backups[0]?.created ?? "", oldest: backups.at(-1)?.created ?? "" },
+        stats: { snapshots: backups.length, tools: Object.keys(BACKUPS).length, files: backups.reduce((sum, backup) => sum + backup.files.length, 0), size_bytes: backups.reduce((sum, backup) => sum + backup.size_bytes, 0), newest: backups[0]?.created ?? "", oldest: backups[backups.length - 1]?.created ?? "" },
         policy: MOCK_BACKUP_POLICY,
       };
       return center;

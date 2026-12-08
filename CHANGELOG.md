@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.28.11 - 2026-12-08
+- **前端型別提前相容 React 19 types**：`useFocusLayer` 接受 `RefObject<T | null>`，`mock.ts` 不再用 `Array.prototype.at`；dependabot 的 frontend 升級不會再卡在型別錯誤。
+
 ## 0.28.10 - 2026-12-08
 - **安全性**：`serde_json` 1.0.154 → 1.0.157（RUSTSEC-2026-0649 RawValue 驗證繞過、RUSTSEC-2026-0650 未信任輸入造成堆疊溢位）。`cargo audit` 回到乾淨。
 

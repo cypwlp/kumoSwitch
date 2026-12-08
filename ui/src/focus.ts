@@ -21,7 +21,9 @@ const FOCUSABLE = [
 ].join(",");
 
 export function useFocusLayer(
-  ref: RefObject<HTMLElement>,
+  // React 19 types widen useRef(null) to T | null; accept both so the hook keeps
+  // working with either set of @types/react.
+  ref: RefObject<HTMLElement | null>,
   onClose: () => void,
 ): void {
   const close = useRef(onClose);
