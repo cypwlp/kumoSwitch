@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.28.9 - 2026-12-08
+- **前端首批單元測試**：Vitest 11 個測試涵蓋 diff tokenizer（key/string/number/bool/comment/section、YAML 與 TOML 分隔符、`parseDiff` 行別與 `+/-` 前綴、垃圾行不拋錯）與主題解析（預設值、未知值、舊鍵遷移、系統偏好）。
+- **CI 加入 UI 測試**：`npm test --prefix ui` 在 build 前執行。
+- 依賴稽核維持乾淨（`cargo audit` 僅剩 chrono unmaintained 警告）。
+
 ## 0.28.8 - 2026-12-01
 - **正式版不再打包假後端**：`?mock=1` 只在開發建置生效，生產 bundle 移除 `mock.ts`（約 -50 KB），也避免誤帶參數時看到假資料。
 - **新增 lint workflow**：CI 加上 `cargo fmt --check` 與 `cargo clippy`，基準期先設為非阻擋，清完既有問題後再轉為強制。
