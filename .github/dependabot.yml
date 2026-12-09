@@ -12,7 +12,6 @@ updates:
     # digest, base64 engines, toml_edit). Ignore them in the grouped PR and migrate
     # them deliberately instead of blocking every other update.
     ignore:
-      - dependency-name: "aes-gcm"
       - dependency-name: "argon2"
       - dependency-name: "sha2"
       - dependency-name: "base64"
