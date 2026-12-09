@@ -1,4 +1,4 @@
-use aes_gcm::aead::{rand_core::RngCore, Aead, KeyInit, OsRng, Payload};
+use aes_gcm::aead::{Aead, KeyInit, Payload};
 use aes_gcm::{Aes256Gcm, Nonce};
 use argon2::{Algorithm, Argon2, Params, Version};
 use serde::{Deserialize, Serialize};
@@ -101,8 +101,8 @@ pub fn encrypt(password: &str, plaintext: &str, provider_count: usize) -> Result
     }
     let mut salt = [0u8; SALT_BYTES];
     let mut nonce = [0u8; NONCE_BYTES];
-    OsRng.fill_bytes(&mut salt);
-    OsRng.fill_bytes(&mut nonce);
+    getrandom::fill(&mut salt).map_err(|error| format!("無法取得隨機 salt：{error}"))?;
+    getrandom::fill(&mut nonce).map_err(|error| format!("無法取得隨機 nonce：{error}"))?;
 
     let key = derive_key(password, &salt)?;
     let cipher = Aes256Gcm::new_from_slice(key.as_slice())

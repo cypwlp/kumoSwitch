@@ -69,7 +69,9 @@ mod imp {
 
 #[cfg(not(windows))]
 mod imp {
-    use aes_gcm::aead::{rand_core::RngCore, Aead, KeyInit, OsRng};
+    use aes_gcm::aead::{
+        Aead, KeyInit,
+    };
     use aes_gcm::{Aes256Gcm, Nonce};
     use std::sync::Mutex;
     use zeroize::Zeroizing;
@@ -103,7 +105,7 @@ mod imp {
 
     fn create_master(entry: &keyring::Entry) -> Result<Zeroizing<[u8; KEY_BYTES]>, String> {
         let mut key = Zeroizing::new([0u8; KEY_BYTES]);
-        OsRng.fill_bytes(&mut *key);
+        getrandom::fill(&mut *key).map_err(|error| format!("無法取得隨機位元組：{error}"))?;
         let encoded = Zeroizing::new(super::to_hex(&key[..]));
         entry
             .set_password(encoded.as_str())
@@ -155,7 +157,7 @@ mod imp {
         let cipher = Aes256Gcm::new_from_slice(key)
             .map_err(|_| "無法初始化 AES-256-GCM".to_string())?;
         let mut nonce = [0u8; NONCE_BYTES];
-        OsRng.fill_bytes(&mut nonce);
+        getrandom::fill(&mut nonce).map_err(|error| format!("無法取得隨機 nonce：{error}"))?;
         let encrypted = cipher
             .encrypt(Nonce::from_slice(&nonce), data)
             .map_err(|_| "API Key 加密失敗".to_string())?;

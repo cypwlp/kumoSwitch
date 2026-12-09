@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.28.13 - 2026-12-08
+- **aes-gcm 0.10 → 0.11**：`aead::OsRng` 在新版移除，改用 `getrandom::fill`（`getrandom 0.3`）產生主金鑰、nonce 與備份 salt；`cargo test -j 1` 121 個測試全過，CI 三平台驗證。
+
 ## 0.28.12 - 2026-12-08
 - **dependabot 分組降噪**：把需要 API 遷移的 major（aes-gcm/argon2/sha2/base64/toml_edit/similar/keyring）從群組 PR 中排除，其他依賴更新不再被它們卡住；這幾項會另外排程遷移。
 
