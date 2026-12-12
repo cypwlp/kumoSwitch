@@ -2254,7 +2254,7 @@ dependencies = [
 
 [[package]]
 name = "kumoswitch"
-version = "0.28.12"
+version = "0.28.13"
 dependencies = [
  "aes-gcm",
  "argon2",

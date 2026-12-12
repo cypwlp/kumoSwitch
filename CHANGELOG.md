@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.28.14 - 2026-12-12
+- **Claude Code：Max output 取自模型資訊**：套用供應商時會把模型 metadata 的 `max_output` 寫成 `CLAUDE_CODE_MAX_OUTPUT_TOKENS`（例如 64000），模型沒有回報就跳過、不亂猜。
+- **子代理沿用主模型**：同步寫入 `CLAUDE_CODE_SUBAGENT_MODEL`，子代理不再停留在舊模型。
+- 兩個新鍵都走既有的位元組級 JSON 寫入，只動這兩個 `env` 值，其他設定原樣保留。
+- 測試：新增 adapter 測試（max output 與 subagent 寫入），並修正兩個會讀到真實 log／設定檔而被 CLI 同時寫入干擾的既有測試。
+
 ## 0.28.13 - 2026-12-08
 - **aes-gcm 0.10 → 0.11**：`aead::OsRng` 在新版移除，改用 `getrandom::fill`（`getrandom 0.3`）產生主金鑰、nonce 與備份 salt；`cargo test -j 1` 121 個測試全過，CI 三平台驗證。
 

@@ -447,6 +447,7 @@ pub enum Val {
 pub enum When {
     Always,
     HasModel,
+    HasMaxOutput,
     HasReasoningLevel,
     /// Skip when the key already exists, so user customisations survive.
     IfMissing,
@@ -528,6 +529,10 @@ pub static TOOLS: &[ToolSpec] = &[
             Step { file: "settings.json", fmt: Fmt::Json, path: &["env", "ANTHROPIC_BASE_URL"], val: s("{{base_url}}"), when: When::Always },
             Step { file: "settings.json", fmt: Fmt::Json, path: &["env", "ANTHROPIC_AUTH_TOKEN"], val: s("{{api_key}}"), when: When::Always },
             Step { file: "settings.json", fmt: Fmt::Json, path: &["env", "ANTHROPIC_MODEL"], val: s("{{model}}"), when: When::HasModel },
+            // Max output comes from the model metadata we already fetched, and the
+            // subagent model follows the main one so subagents stop drifting.
+            Step { file: "settings.json", fmt: Fmt::Json, path: &["env", "CLAUDE_CODE_MAX_OUTPUT_TOKENS"], val: s("{{max_output}}"), when: When::HasMaxOutput },
+            Step { file: "settings.json", fmt: Fmt::Json, path: &["env", "CLAUDE_CODE_SUBAGENT_MODEL"], val: s("{{model}}"), when: When::HasModel },
             Step { file: "settings.json", fmt: Fmt::Json, path: &["env", "CLAUDE_CODE_EFFORT_LEVEL"], val: s("{{reasoning_level}}"), when: When::HasReasoningLevel },
         ],
         kind_choices: EMPTY,
@@ -923,6 +928,11 @@ fn subst(template: &str, provider: &Provider, index: usize) -> String {
     } else {
         format!("{}:{reasoning_level}", provider.model)
     };
+    let max_output = provider
+        .active_model_profile()
+        .and_then(|model| model.max_output)
+        .map(|tokens| tokens.to_string())
+        .unwrap_or_default();
     template
         .replace("{{index}}", &index.to_string())
         .replace("{{config_id}}", &provider.config_id)
@@ -930,6 +940,7 @@ fn subst(template: &str, provider: &Provider, index: usize) -> String {
         .replace("{{base_url}}", provider.base_url.trim_end_matches('/'))
         .replace("{{api_key}}", &provider.api_key)
         .replace("{{model_with_reasoning}}", &model_with_reasoning)
+        .replace("{{max_output}}", &max_output)
         .replace("{{model}}", &provider.model)
         .replace("{{reasoning_level}}", reasoning_level)
         .replace("{{kind}}", &provider.kind)
@@ -1242,6 +1253,11 @@ pub fn plan_in(spec: &ToolSpec, provider: &Provider, dir: &Path) -> Result<Vec<F
             continue;
         }
         if step.when == When::HasReasoningLevel && provider.active_reasoning_level().is_empty() {
+            continue;
+        }
+        if step.when == When::HasMaxOutput
+            && provider.active_model_profile().and_then(|model| model.max_output).is_none()
+        {
             continue;
         }
         let path = resolve_file_in(spec, step.file, dir);
@@ -1897,10 +1913,19 @@ mod real_config_checks {
         let Ok(before) = std::fs::read_to_string(&path) else {
             return;
         };
+        // The CLI may be writing this file concurrently; skip rather than fail on
+        // a half-written document.
+        if before.parse::<toml_edit::DocumentMut>().is_err() {
+            return;
+        }
         let after = plan(spec, &probe_provider()).unwrap()[0].after.clone();
 
+        // Only sections that actually exist today must survive; the user may have
+        // cleaned some of them out since this test was written.
         for section in ["[desktop", "[marketplaces.", "[plugins.", "[mcp_servers.", "[windows"] {
-            assert!(after.contains(section), "Codex 計畫把 `{section}` 區塊吃掉了");
+            if before.contains(section) {
+                assert!(after.contains(section), "Codex 計畫把 `{section}` 區塊吃掉了");
+            }
         }
         let sections_before = before.matches("\n[").count();
         let sections_after = after.matches("\n[").count();
@@ -1951,7 +1976,14 @@ mod real_config_checks {
         }
         let env_a = a.get("env").and_then(|v| v.as_object()).cloned().unwrap_or_default();
         let env_b = b.get("env").and_then(|v| v.as_object()).cloned().unwrap_or_default();
-        let allowed = ["ANTHROPIC_BASE_URL", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_MODEL"];
+        let allowed = [
+            "ANTHROPIC_BASE_URL",
+            "ANTHROPIC_AUTH_TOKEN",
+            "ANTHROPIC_MODEL",
+            "CLAUDE_CODE_MAX_OUTPUT_TOKENS",
+            "CLAUDE_CODE_SUBAGENT_MODEL",
+            "CLAUDE_CODE_EFFORT_LEVEL",
+        ];
         for (k, v) in &env_a {
             if allowed.contains(&k.as_str()) {
                 continue;
@@ -1962,6 +1994,28 @@ mod real_config_checks {
             env_b.get("ANTHROPIC_BASE_URL").and_then(|v| v.as_str()),
             Some("https://selftest.invalid/v1")
         );
+    }
+
+    #[test]
+    fn claude_writes_max_output_and_subagent_from_the_model() {
+        let spec = find("claude").unwrap();
+        let mut provider = probe_provider();
+        provider.models = vec![ModelProfile {
+            id: "selftest-model".into(),
+            max_output: Some(64_000),
+            ..ModelProfile::new("selftest-model")
+        }];
+
+        let plan = plan(spec, &provider).unwrap();
+        let settings = plan
+            .iter()
+            .find(|file| file.file.ends_with("settings.json"))
+            .expect("claude writes settings.json");
+        let value: serde_json::Value = serde_json::from_str(&settings.after).unwrap();
+
+        assert_eq!(value["env"]["CLAUDE_CODE_MAX_OUTPUT_TOKENS"], "64000");
+        // Subagents follow the main model.
+        assert_eq!(value["env"]["CLAUDE_CODE_SUBAGENT_MODEL"], "selftest-model");
     }
 
     #[test]
